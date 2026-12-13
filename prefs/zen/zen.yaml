@@ -14,6 +14,10 @@
 - name: zen.tabs.essentials.max
   value: 12
 
+# Clicking the essential that is open goes back to the tab it was opened from.
+- name: zen.tabs.essentials.toggle-on-click
+  value: true
+
 - name: zen.tabs.show-newtab-vertical
   value: true
 
@@ -21,6 +25,12 @@
   value: true
 
 - name: zen.tabs.select-recently-used-on-close
+  value: true
+
+# Closing a tab goes to the tabs it opened, oldest first, then to the tabs
+# opened after it by the same tab, then to that tab. Takes precedence over
+# select-recently-used-on-close and browser.tabs.selectOwnerOnClose.
+- name: zen.tabs.select-by-opener-on-close
   value: true
 
 - name: zen.tabs.folder-dragover-threshold-percent
@@ -33,6 +43,10 @@
   value: false
 
 - name: zen.mediacontrols.enabled
+  value: true
+
+# Show the playing video in the sidebar media card, not only its controls.
+- name: zen.mediacontrols.video.enabled
   value: true
 
 - name: zen.haptic-feedback.enabled
