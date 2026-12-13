@@ -1442,6 +1442,11 @@ class nsZenViewSplitter extends nsZenDOMOperatedFeature {
   onLocationChange(browser) {
     this.disableTabRearrangeView();
     let tab = window.gBrowser.getTabForBrowser(browser);
+    if (window.gZenEssentialViews?.isPopup(tab)) {
+      // A pop-up floats over whatever view is open; leave that view as is.
+      tab.linkedBrowser.docShellIsActive = true;
+      return;
+    }
     const ignoreSplit = tab.hasAttribute("zen-dont-split-glance");
     tab.removeAttribute("zen-dont-split-glance");
     let isGlanceTab = false;

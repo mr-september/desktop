@@ -39,6 +39,15 @@ export class ZenContentHandlerParent extends JSWindowActorParent {
         // Explicitly allowlist fields from content; never forward
         // skipPermitUnload or other privileged flags.
         const { noAnimation, setNewID, hasFocused } = message.data ?? {};
+        // Escape in an essential shown as a pop-up closes the pop-up.
+        if (
+          window.gZenEssentialViews?.closeOnEscape(
+            this.#tab(window),
+            !!hasFocused
+          )
+        ) {
+          break;
+        }
         window.gZenGlanceManager.closeGlance({
           onTabClose: true,
           noAnimation: !!noAnimation,
