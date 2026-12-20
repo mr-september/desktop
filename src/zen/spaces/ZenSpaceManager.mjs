@@ -2783,8 +2783,13 @@ class nsZenWorkspaces {
         this.isSpaceLocked(oldWorkspaceId)
       )
     ) {
+      // An essential shown as a pop-up is not where this space was left: the
+      // tab under it is.
       this.lastSelectedWorkspaceTabs[oldWorkspaceId] =
-        gZenGlanceManager.getTabOrGlanceParent(currentSelectedTab);
+        gZenGlanceManager.getTabOrGlanceParent(
+          window.gZenEssentialViews?.tabUnder(currentSelectedTab) ??
+            currentSelectedTab
+        );
     }
 
     let tabToSelect = null;

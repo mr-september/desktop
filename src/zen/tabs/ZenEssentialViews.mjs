@@ -340,6 +340,10 @@ class nsZenEssentialViews extends nsZenDOMOperatedFeature {
    * @returns {Tab} The tab an essential's pop-up is shown over, if the given
    *   tab is such an essential; otherwise the tab itself.
    */
+  tabUnder(tab) {
+    return this.#tabUnder(tab);
+  }
+
   #tabUnder(tab) {
     return tab && this.#popup?.tab === tab ? this.#popup.anchor : tab;
   }
@@ -447,7 +451,13 @@ class nsZenEssentialViews extends nsZenDOMOperatedFeature {
    * selection change while a pop-up is open.
    */
   #applyPopupState() {
-    const { tab, anchor } = this.#popup;
+    const tab = this.#popup.tab;
+    const anchor = this.#validAnchor();
+    if (!anchor) {
+      // Nothing in this space to float over.
+      this.close(tab);
+      return;
+    }
     const settings = this.getSettings(tab);
     const container = this.#containerOf(tab);
     if (!container.querySelector(".zen-essential-popup-controls")) {
@@ -518,9 +528,44 @@ class nsZenEssentialViews extends nsZenDOMOperatedFeature {
   #onBackgroundClick = () => {
     const popup = this.#popup;
     if (popup && gBrowser.selectedTab === popup.tab) {
-      gBrowser.selectedTab = popup.anchor;
+      const anchor = this.#validAnchor();
+      if (anchor) {
+        gBrowser.selectedTab = anchor;
+      } else {
+        this.close(popup.tab);
+      }
     }
   };
+
+  /**
+   * The tab the open pop-up floats over. A kept-open pop-up outlives space
+   * switches, so its anchor can belong to a space that is no longer shown;
+   * going back to it would pull the window into that space. Such an anchor
+   * is replaced by a tab of the active space.
+   *
+   * @returns {Tab|null} The anchor, now stored on the pop-up, or null when
+   *   the active space has no tab to float over.
+   */
+  #validAnchor() {
+    const { tab, anchor } = this.#popup;
+    if (this.#isValidAnchor(anchor, tab)) {
+      return anchor;
+    }
+    const candidates = [
+      gZenWorkspaces.lastSelectedWorkspaceTabs?.[
+        gZenWorkspaces.activeWorkspace
+      ],
+      ...gBrowser.visibleTabs,
+    ];
+    const replacement =
+      candidates.find(
+        candidate =>
+          this.#isValidAnchor(candidate, tab) &&
+          !candidate.hasAttribute("zen-essential")
+      ) ?? null;
+    this.#popup.anchor = replacement;
+    return replacement;
+  }
 
   #releaseBackground() {
     const container = this.#background;

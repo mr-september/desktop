@@ -16,7 +16,11 @@
 - **Tabs opened from a folder stay in it:** a tab opened from a tab in a folder (or subfolder) goes right under that tab, after the tabs it opened before.
 - **Closing a tab follows what it opened:** closing the selected tab goes to the oldest tab it opened, then to the tabs opened after it by the same tab, then to that tab; otherwise to the most recently created tab. Toggle in Settings > Tabs.
 
-The branch `custom/daily` carries all of these on top of upstream `dev` (currently Firefox 162), kept on top of it with each upstream sync.
+The branch `custom/daily` carries all of these on top of upstream `dev` (currently Firefox 162.0.1), kept on top of it with each upstream sync.
+
+## Updating
+
+The in-app updater is compiled out (`--disable-updater` in `configs/common/mozconfig`), so there are no update prompts and nothing replaces this build with upstream's. To update, pull `custom/daily` and build again.
 
 ## Building
 

@@ -483,3 +483,44 @@ add_task(async function test_resize_keeps_growing_past_a_held_edge() {
 
   await cleanUp([anchor, essential]);
 });
+
+add_task(async function test_background_click_stays_in_the_active_space() {
+  const firstSpace = gZenWorkspaces.activeWorkspace;
+  const essential = await addEssential(1, { mode: "popup", keepOpen: true });
+  const anchor = await addTabTo(gBrowser, getUrlForNthTab(2));
+  await select(anchor);
+  await select(essential);
+  ok(gZenEssentialViews.isPopup(essential), "The pop-up is open");
+
+  // Move to another space with the pop-up kept open; its old anchor belongs
+  // to the first space now.
+  const secondSpace = await gZenWorkspaces.createAndSaveWorkspace("Other");
+  const secondTab = await addTabTo(gBrowser, getUrlForNthTab(3));
+  Assert.equal(
+    gZenWorkspaces.activeWorkspace,
+    secondSpace.uuid,
+    "The second space is active"
+  );
+  await select(secondTab);
+  await select(essential);
+  ok(gZenEssentialViews.isPopup(essential), "The pop-up is open here too");
+
+  containerOf(secondTab).dispatchEvent(
+    new MouseEvent("mousedown", { bubbles: true })
+  );
+  Assert.notEqual(gBrowser.selectedTab, essential, "It went back");
+  Assert.equal(
+    gZenWorkspaces.activeWorkspace,
+    secondSpace.uuid,
+    "Still in the second space"
+  );
+  Assert.equal(
+    gBrowser.selectedTab.getAttribute("zen-workspace-id"),
+    secondSpace.uuid,
+    "On a tab of the second space"
+  );
+
+  await gZenWorkspaces.removeWorkspace(secondSpace.uuid);
+  await gZenWorkspaces.changeWorkspaceWithID(firstSpace);
+  await cleanUp([anchor, essential]);
+});
