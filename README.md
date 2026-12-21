@@ -20,11 +20,13 @@ The branch `custom/daily` carries all of these on top of upstream `dev` (current
 
 ## Updating
 
-The in-app updater is compiled out (`--disable-updater` in `configs/common/mozconfig`), so there are no update prompts and nothing replaces this build with upstream's. To update, pull `custom/daily` and build again.
+The in-app updater is compiled out (`--disable-updater` in `configs/common/mozconfig`), so there are no update prompts and nothing replaces this build with upstream's. To update, install the next release or pull `custom/daily` and build again.
 
 ## Building
 
-No binaries are published. Build from this fork by following Zen's [building guide](https://docs.zen-browser.app/guides/building) with this repository and the `custom/daily` branch checked out, rather than upstream.
+Windows installers are attached to the [releases](https://github.com/mr-september/desktop/releases).
+
+To build from source, follow Zen's [building guide](https://docs.zen-browser.app/guides/building) with this repository and the `custom/daily` branch checked out, rather than upstream. Before building, copy Zen's own interface text into the engine with `python scripts/copy_language_pack.py en-US`; without it, menus and shortcuts have no text.
 
 ## License
 
